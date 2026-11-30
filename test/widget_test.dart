@@ -1,10 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:southsea_cinema/database/cinema_db.dart';
 import 'package:southsea_cinema/main.dart';
+import 'package:southsea_cinema/models/booking.dart';
 import 'package:southsea_cinema/repositories/basket_repository.dart';
+import 'package:southsea_cinema/views/basket_view.dart';
+
+class FakeCinemaDatabase extends CinemaDatabase {
+  Booking? savedBooking;
+
+  @override
+  Future<int> getNextBookingNumber() async => 1004;
+
+  @override
+  Future<int> insertBooking(Booking booking) async {
+    savedBooking = booking;
+    return 1;
+  }
+
+  @override
+  Future<List<Booking>> getBookings() async =>
+      savedBooking == null ? [] : [savedBooking!];
+}
+
+final fakeCinemaDatabase = FakeCinemaDatabase();
 
 Future<void> pumpHomePage(WidgetTester tester) async {
-  await tester.pumpWidget(const SouthseaCinemaApp());
+  await tester.pumpWidget(
+    SouthseaCinemaApp(
+      cinemaDatabase: fakeCinemaDatabase,
+    ),
+  );
 
   await tester.runAsync(() async {
     await Future<void>.delayed(const Duration(milliseconds: 200));
@@ -42,61 +68,85 @@ Future<void> addOneTicket(WidgetTester tester, int movieIndex) async {
 }
 
 void main() {
-  testWidgets(
-    'JSON movies can be booked, removed and checked out',
-    (WidgetTester tester) async {
-      final basket = BasketRepository.instance;
-      basket.clearBasket();
+  void main() {
+    testWidgets(
+      'JSON movies can be booked, removed and checked out',
+      (WidgetTester tester) async {
+        final basket = BasketRepository.instance;
+        basket.clearBasket();
 
-      // Load the movies from the JSON asset.
-      await pumpHomePage(tester);
+        await pumpHomePage(tester);
 
-      expect(find.textContaining('Interstellar'), findsOneWidget);
-      expect(find.textContaining('Spider-Man'), findsOneWidget);
+        expect(find.textContaining('Interstellar'), findsOneWidget);
+        expect(find.textContaining('Spider-Man'), findsOneWidget);
 
-      // Book one Interstellar ticket.
-      await addOneTicket(tester, 0);
+        await addOneTicket(tester, 0);
 
-      // Return to the home page using the navigation drawer.
-      await tester.tap(find.byIcon(Icons.menu));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.menu));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Home'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Home'));
+        await tester.pumpAndSettle();
 
-      // Book one Spider-Man ticket.
-      await addOneTicket(tester, 1);
+        await addOneTicket(tester, 1);
 
-      // Check that both tickets have been added.
-      expect(basket.items.length, 2);
+        expect(basket.items.length, 2);
 
-      // Open the navigation drawer.
-      await tester.tap(find.byIcon(Icons.menu));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.menu));
+        await tester.pumpAndSettle();
 
-      // Open My Basket.
-      await tester.tap(find.text('My Basket'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('My Basket'));
+        await tester.pumpAndSettle();
 
-      expect(find.textContaining('Interstellar'), findsOneWidget);
-      expect(find.textContaining('Spider-Man'), findsOneWidget);
+        expect(find.textContaining('Interstellar'), findsOneWidget);
+        expect(find.textContaining('Spider-Man'), findsOneWidget);
 
-      // Remove the first film from the basket.
-      await tester.tap(find.byIcon(Icons.delete).first);
-      await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.delete).first);
+        await tester.pumpAndSettle();
 
-      // Check that Spider-Man remains.
-      expect(find.textContaining('Spider-Man'), findsOneWidget);
-      expect(find.textContaining('Interstellar'), findsNothing);
-      expect(basket.items.length, 1);
+        expect(find.textContaining('Spider-Man'), findsOneWidget);
+        expect(find.textContaining('Interstellar'), findsNothing);
+        expect(basket.items.length, 1);
 
-      // Complete checkout.
-      await tester.tap(find.text('BUY TICKETS'));
-      await tester.pumpAndSettle();
+        final buyTicketsButton = find.text('BUY TICKETS');
+        await tester.ensureVisible(buyTicketsButton);
+        await tester.pumpAndSettle();
+        await tester.tap(buyTicketsButton);
+        await tester.pumpAndSettle();
 
-      // Check that checkout clears the in-memory basket.
-      expect(find.text('Thank you for your order!'), findsOneWidget);
-      expect(basket.items, isEmpty);
-    },
-  );
+        expect(
+          find.textContaining('Thank you for your order!'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Booking number:'), findsOneWidget);
+        expect(find.textContaining('Booking #'), findsOneWidget);
+        expect(basket.items, isEmpty);
+        expect(fakeCinemaDatabase.savedBooking?.bookingNumber, 1004);
+      },
+    );
+
+    testWidgets(
+      'Basket shows a message when there are no previous bookings',
+      (WidgetTester tester) async {
+        final emptyDatabase = FakeCinemaDatabase();
+
+        BasketRepository.instance.clearBasket();
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: BasketView(
+              cinemaDatabase: emptyDatabase,
+            ),
+          ),
+        );
+
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('No previous bookings found.'),
+          findsOneWidget,
+        );
+      },
+    );
+  }
 }

@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:southsea_cinema/constants.dart';
+import 'package:southsea_cinema/database/cinema_db.dart';
 import 'package:southsea_cinema/models/basket_item.dart';
+import 'package:southsea_cinema/models/booking.dart';
 import 'package:southsea_cinema/repositories/basket_repository.dart';
 import 'package:southsea_cinema/widgets/nav_drawer.dart';
 import 'package:southsea_cinema/widgets/primary_button.dart';
 
 class BasketView extends StatefulWidget {
-  const BasketView({super.key});
+  const BasketView({
+    super.key,
+    this.cinemaDatabase,
+  });
+
+  final CinemaDatabase? cinemaDatabase;
 
   @override
   State<BasketView> createState() => _BasketViewState();
@@ -14,8 +21,83 @@ class BasketView extends StatefulWidget {
 
 class _BasketViewState extends State<BasketView> {
   String _message = '';
-
   final double serviceCharge = 4.00;
+
+  List<Booking> _bookings = [];
+  bool _isCheckingOut = false;
+  late final CinemaDatabase _cinemaDatabase =
+      widget.cinemaDatabase ?? CinemaDatabase();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBookings();
+  }
+
+  Future<void> _loadBookings() async {
+    try {
+      final bookings = await _cinemaDatabase.getBookings();
+
+      if (!mounted) return;
+
+      setState(() {
+        _bookings = bookings;
+      });
+    } catch (error) {
+      debugPrint('Error loading bookings: $error');
+    }
+  }
+
+  Future<void> _checkout() async {
+    final basket = BasketRepository.instance;
+
+    if (basket.items.isEmpty || _isCheckingOut) return;
+
+    setState(() {
+      _isCheckingOut = true;
+      _message = '';
+    });
+
+    try {
+      final items = List<BasketItem>.from(basket.items);
+      final bookingNumber = await _cinemaDatabase.getNextBookingNumber();
+
+      final booking = Booking(
+        bookingNumber: bookingNumber,
+        summary: items
+            .map((item) => '${item.quantity} x ${item.movieTitle}')
+            .join(', '),
+        total: basket.total + serviceCharge,
+        date: DateTime.now().toString(),
+      );
+
+      await _cinemaDatabase.insertBooking(booking);
+
+      if (!mounted) return;
+
+      setState(() {
+        basket.clearBasket();
+        _message =
+            'Thank you for your order! Booking number: $bookingNumber.';
+      });
+
+      await _loadBookings();
+    } catch (error) {
+      debugPrint('Checkout error: $error');
+
+      if (!mounted) return;
+
+      setState(() {
+        _message = 'Checkout error: $error';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isCheckingOut = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -193,10 +275,9 @@ class _BasketViewState extends State<BasketView> {
                     child: PrimaryButton(
                       label: 'BUY TICKETS',
                       onPressed: () {
-                        setState(() {
-                          basket.clearBasket();
-                          _message = 'Thank you for your order!';
-                        });
+                        if (!_isCheckingOut) {
+                          _checkout();
+                        }
                       },
                     ),
                   ),
@@ -214,6 +295,46 @@ class _BasketViewState extends State<BasketView> {
                 ),
               ),
             ],
+            const SizedBox(height: 32),
+            const Divider(color: cinemaSurface),
+            const SizedBox(height: 16),
+            const Text(
+              'PREVIOUS BOOKINGS',
+              style: TextStyle(
+                color: cinemaFontWhite,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 16),
+            if (_bookings.isEmpty)
+              const Text(
+                'No previous bookings found.',
+                style: TextStyle(
+                  color: cinemaFontWhite,
+                  fontSize: 16,
+                ),
+              )
+            else
+              for (final booking in _bookings) ...[
+                Card(
+                  child: ListTile(
+                    title: Text(
+                      'Booking #${booking.bookingNumber}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    subtitle: Text(
+                      '${booking.summary}\n'
+                      'Total: £${booking.total.toStringAsFixed(2)}\n'
+                      'Date: ${booking.date}',
+                    ),
+                    isThreeLine: true,
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
           ],
         ),
       ),
