@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -7,7 +6,6 @@ import 'package:southsea_cinema/models/user_settings.dart';
 import 'package:southsea_cinema/repositories/user_settings_repository.dart';
 import 'package:southsea_cinema/views/settings_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 
 void main() {
   late InMemorySharedPreferencesAsync preferences;
@@ -21,7 +19,6 @@ void main() {
   setUp(() async {
     await SharedPreferencesAsync().clear();
   });
-
 
   testWidgets('Settings loads saved preferences', (tester) async {
     await UserSettingsRepository.instance.saveSettings(
@@ -39,9 +36,8 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    final fields = tester
-        .widgetList<TextFormField>(find.byType(TextFormField))
-        .toList();
+    final fields =
+        tester.widgetList<TextFormField>(find.byType(TextFormField)).toList();
 
     expect(fields[0].controller!.text, '10 Cinema Road, Portsmouth');
     expect(fields[1].controller!.text, 'customer@example.com');
@@ -87,8 +83,7 @@ void main() {
     await tester.tap(find.text('SAVE SETTINGS'));
     await tester.pumpAndSettle();
 
-    final settings =
-        await UserSettingsRepository.instance.loadSettings();
+    final settings = await UserSettingsRepository.instance.loadSettings();
 
     expect(settings.address, '20 Cinema Street, Portsmouth');
     expect(settings.email, 'newcustomer@example.com');
@@ -96,8 +91,7 @@ void main() {
     expect(settings.receiveNews, false);
   });
 
-  testWidgets('Settings loads saved preferences when reopened',
-      (tester) async {
+  testWidgets('Settings loads saved preferences when reopened', (tester) async {
     await UserSettingsRepository.instance.saveSettings(
       const UserSettings(
         address: '30 Film Road, Portsmouth',
@@ -127,9 +121,8 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    final fields = tester
-        .widgetList<TextFormField>(find.byType(TextFormField))
-        .toList();
+    final fields =
+        tester.widgetList<TextFormField>(find.byType(TextFormField)).toList();
 
     expect(fields[0].controller!.text, '30 Film Road, Portsmouth');
     expect(fields[1].controller!.text, 'saved@example.com');

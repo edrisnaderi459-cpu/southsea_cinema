@@ -77,8 +77,7 @@ class _BasketViewState extends State<BasketView> {
 
       setState(() {
         basket.clearBasket();
-        _message =
-            'Thank you for your order! Booking number: $bookingNumber.';
+        _message = 'Thank you for your order! Booking number: $bookingNumber.';
       });
 
       await _loadBookings();

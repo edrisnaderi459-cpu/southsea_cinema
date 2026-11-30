@@ -68,85 +68,83 @@ Future<void> addOneTicket(WidgetTester tester, int movieIndex) async {
 }
 
 void main() {
-  void main() {
-    testWidgets(
-      'JSON movies can be booked, removed and checked out',
-      (WidgetTester tester) async {
-        final basket = BasketRepository.instance;
-        basket.clearBasket();
+  testWidgets(
+    'JSON movies can be booked, removed and checked out',
+    (WidgetTester tester) async {
+      final basket = BasketRepository.instance;
+      basket.clearBasket();
 
-        await pumpHomePage(tester);
+      await pumpHomePage(tester);
 
-        expect(find.textContaining('Interstellar'), findsOneWidget);
-        expect(find.textContaining('Spider-Man'), findsOneWidget);
+      expect(find.textContaining('Interstellar'), findsOneWidget);
+      expect(find.textContaining('Spider-Man'), findsOneWidget);
 
-        await addOneTicket(tester, 0);
+      await addOneTicket(tester, 0);
 
-        await tester.tap(find.byIcon(Icons.menu));
-        await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.menu));
+      await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Home'));
-        await tester.pumpAndSettle();
+      await tester.tap(find.text('Home'));
+      await tester.pumpAndSettle();
 
-        await addOneTicket(tester, 1);
+      await addOneTicket(tester, 1);
 
-        expect(basket.items.length, 2);
+      expect(basket.items.length, 2);
 
-        await tester.tap(find.byIcon(Icons.menu));
-        await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.menu));
+      await tester.pumpAndSettle();
 
-        await tester.tap(find.text('My Basket'));
-        await tester.pumpAndSettle();
+      await tester.tap(find.text('My Basket'));
+      await tester.pumpAndSettle();
 
-        expect(find.textContaining('Interstellar'), findsOneWidget);
-        expect(find.textContaining('Spider-Man'), findsOneWidget);
+      expect(find.textContaining('Interstellar'), findsOneWidget);
+      expect(find.textContaining('Spider-Man'), findsOneWidget);
 
-        await tester.tap(find.byIcon(Icons.delete).first);
-        await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.delete).first);
+      await tester.pumpAndSettle();
 
-        expect(find.textContaining('Spider-Man'), findsOneWidget);
-        expect(find.textContaining('Interstellar'), findsNothing);
-        expect(basket.items.length, 1);
+      expect(find.textContaining('Spider-Man'), findsOneWidget);
+      expect(find.textContaining('Interstellar'), findsNothing);
+      expect(basket.items.length, 1);
 
-        final buyTicketsButton = find.text('BUY TICKETS');
-        await tester.ensureVisible(buyTicketsButton);
-        await tester.pumpAndSettle();
-        await tester.tap(buyTicketsButton);
-        await tester.pumpAndSettle();
+      final buyTicketsButton = find.text('BUY TICKETS');
+      await tester.ensureVisible(buyTicketsButton);
+      await tester.pumpAndSettle();
+      await tester.tap(buyTicketsButton);
+      await tester.pumpAndSettle();
 
-        expect(
-          find.textContaining('Thank you for your order!'),
-          findsOneWidget,
-        );
-        expect(find.textContaining('Booking number:'), findsOneWidget);
-        expect(find.textContaining('Booking #'), findsOneWidget);
-        expect(basket.items, isEmpty);
-        expect(fakeCinemaDatabase.savedBooking?.bookingNumber, 1004);
-      },
-    );
+      expect(
+        find.textContaining('Thank you for your order!'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Booking number:'), findsOneWidget);
+      expect(find.textContaining('Booking #'), findsOneWidget);
+      expect(basket.items, isEmpty);
+      expect(fakeCinemaDatabase.savedBooking?.bookingNumber, 1004);
+    },
+  );
 
-    testWidgets(
-      'Basket shows a message when there are no previous bookings',
-      (WidgetTester tester) async {
-        final emptyDatabase = FakeCinemaDatabase();
+  testWidgets(
+    'Basket shows a message when there are no previous bookings',
+    (WidgetTester tester) async {
+      final emptyDatabase = FakeCinemaDatabase();
 
-        BasketRepository.instance.clearBasket();
+      BasketRepository.instance.clearBasket();
 
-        await tester.pumpWidget(
-          MaterialApp(
-            home: BasketView(
-              cinemaDatabase: emptyDatabase,
-            ),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BasketView(
+            cinemaDatabase: emptyDatabase,
           ),
-        );
+        ),
+      );
 
-        await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-        expect(
-          find.text('No previous bookings found.'),
-          findsOneWidget,
-        );
-      },
-    );
-  }
+      expect(
+        find.text('No previous bookings found.'),
+        findsOneWidget,
+      );
+    },
+  );
 }

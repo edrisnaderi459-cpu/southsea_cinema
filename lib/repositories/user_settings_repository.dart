@@ -1,4 +1,3 @@
-
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:southsea_cinema/models/user_settings.dart';
 
@@ -16,8 +15,8 @@ class UserSettingsRepository {
     final receiveNews = await _prefs.getBool('customer_receive_news');
 
     return UserSettings(
-      address: address ??
-          'Buckingham Building,\nLion Terrace,\nPortsmouth\nPO1 3HE',
+      address:
+          address ?? 'Buckingham Building,\nLion Terrace,\nPortsmouth\nPO1 3HE',
       email: email ?? 'alex@example.com',
       patronNumber: patronNumber ?? '1234',
       receiveNews: receiveNews ?? true,

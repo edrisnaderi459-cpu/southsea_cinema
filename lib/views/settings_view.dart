@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/models/user_settings.dart';
@@ -34,8 +33,7 @@ class _SettingsViewState extends State<SettingsView> {
   }
 
   Future<void> _loadSettings() async {
-    final settings =
-        await UserSettingsRepository.instance.loadSettings();
+    final settings = await UserSettingsRepository.instance.loadSettings();
 
     if (!mounted) return;
 
