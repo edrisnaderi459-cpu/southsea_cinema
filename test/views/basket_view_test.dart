@@ -90,6 +90,58 @@ void main() {
     expect(find.text('Your basket is empty'), findsOneWidget);
   });
 
+  testWidgets(
+    'Deleting the middle film leaves the first and last films',
+    (tester) async {
+      basket.addTicket(
+        movieTitle: 'Film One',
+        ticketPrice: 6.0,
+        screeningDate: 'Sunday 4 Oct 2026 15:00',
+      );
+
+      basket.addTicket(
+        movieTitle: 'Film Two',
+        ticketPrice: 7.0,
+        screeningDate: 'Sunday 4 Oct 2026 16:00',
+      );
+
+      basket.addTicket(
+        movieTitle: 'Film Three',
+        ticketPrice: 8.0,
+        screeningDate: 'Sunday 4 Oct 2026 17:00',
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BasketView(
+            cinemaDatabase: FakeCinemaDatabase(),
+          ),
+        ),
+      );
+
+      expect(find.textContaining('Film One'), findsOneWidget);
+      expect(find.textContaining('Film Two'), findsOneWidget);
+      expect(find.textContaining('Film Three'), findsOneWidget);
+
+      // Find and tap the middle film's delete button.
+      final middleDeleteButton = find.byKey(
+        const ValueKey(
+          'delete-Film Two-Sunday 4 Oct 2026 16:00',
+        ),
+      );
+
+      await tester.ensureVisible(middleDeleteButton);
+      await tester.pumpAndSettle();
+      await tester.tap(middleDeleteButton);
+      await tester.pumpAndSettle();
+
+      // Only the first and third films should remain.
+      expect(find.textContaining('Film One'), findsOneWidget);
+      expect(find.textContaining('Film Two'), findsNothing);
+      expect(find.textContaining('Film Three'), findsOneWidget);
+    },
+  );
+
   testWidgets('Buy tickets clears the basket', (tester) async {
     basket.addTicket(
       movieTitle: 'Interstellar',

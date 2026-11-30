@@ -224,6 +224,9 @@ class _BasketViewState extends State<BasketView> {
                     ),
                     const SizedBox(width: 6),
                     IconButton(
+                      key: ValueKey(
+                        'delete-${item.movieTitle}-${item.screeningDate}',
+                      ),
                       icon: const Icon(
                         Icons.delete,
                         color: cinemaFontWhite,
