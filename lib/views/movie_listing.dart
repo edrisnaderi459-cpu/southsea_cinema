@@ -28,7 +28,7 @@ class _MovieListingState extends State<MovieListing> {
       ),
       drawer: const NavDrawer(),
       body: Container(
-        color: cinemaBackground,
+        color: Theme.of(context).scaffoldBackgroundColor,
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Center(
@@ -37,15 +37,15 @@ class _MovieListingState extends State<MovieListing> {
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
-                color: cinemaSurface,
+                color: Theme.of(context).colorScheme.surface,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Movie title and age rating
                     Text(
                       '${movie.title} (${movie.ageRating})',
-                      style: const TextStyle(
-                        color: cinemaFontWhite,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontSize: 32,
                         fontWeight: FontWeight.bold,
                       ),
@@ -65,10 +65,10 @@ class _MovieListingState extends State<MovieListing> {
                     const SizedBox(height: 16),
 
                     // Cinema room
-                    const Text(
+                    Text(
                       'Southsea Cinema Room',
                       style: TextStyle(
-                        color: cinemaFontWhite,
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontSize: 20,
                       ),
                     ),
@@ -78,8 +78,8 @@ class _MovieListingState extends State<MovieListing> {
                     // Screening date and time
                     Text(
                       movie.screeningDate,
-                      style: const TextStyle(
-                        color: cinemaFontWhite,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontSize: 20,
                       ),
                     ),
@@ -89,8 +89,8 @@ class _MovieListingState extends State<MovieListing> {
                     // Movie description
                     Text(
                       movie.description,
-                      style: const TextStyle(
-                        color: cinemaFontWhite,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontSize: 18,
                         height: 1.4,
                       ),
@@ -106,8 +106,9 @@ class _MovieListingState extends State<MovieListing> {
                             Expanded(
                               child: Text(
                                 'Tickets (${movie.formattedPrice} each)',
-                                style: const TextStyle(
-                                  color: cinemaFontWhite,
+                                style: TextStyle(
+                                  color:
+                                      Theme.of(context).colorScheme.onSurface,
                                   fontSize: 18,
                                 ),
                               ),
@@ -186,8 +187,8 @@ class _MovieListingState extends State<MovieListing> {
                       const SizedBox(height: 16),
                       Text(
                         _message,
-                        style: const TextStyle(
-                          color: cinemaFontWhite,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurface,
                           fontSize: 16,
                         ),
                       ),

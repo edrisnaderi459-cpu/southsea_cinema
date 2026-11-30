@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/material.dart';
 import 'package:southsea_cinema/models/user_settings.dart';
 
 class UserSettingsRepository {
@@ -7,6 +8,18 @@ class UserSettingsRepository {
   static final UserSettingsRepository instance = UserSettingsRepository._();
 
   final SharedPreferencesAsync _prefs = SharedPreferencesAsync();
+
+  Future<ThemeMode> loadThemeMode() async {
+    final themeMode = await _prefs.getString('theme_mode');
+    return themeMode == 'light' ? ThemeMode.light : ThemeMode.dark;
+  }
+
+  Future<void> saveThemeMode(ThemeMode themeMode) async {
+    await _prefs.setString(
+      'theme_mode',
+      themeMode == ThemeMode.light ? 'light' : 'dark',
+    );
+  }
 
   Future<UserSettings> loadSettings() async {
     final address = await _prefs.getString('customer_address');

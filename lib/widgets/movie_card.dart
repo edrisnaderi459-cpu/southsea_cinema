@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/models/movie.dart';
 import 'package:southsea_cinema/views/movie_listing.dart';
 import 'package:southsea_cinema/widgets/primary_button.dart';
@@ -15,7 +14,7 @@ class MovieCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: cinemaSurface,
+      color: Theme.of(context).colorScheme.surface,
       margin: const EdgeInsets.symmetric(
         horizontal: 8,
         vertical: 8,
@@ -48,21 +47,25 @@ class MovieCard extends StatelessWidget {
                     children: [
                       Text(
                         '${movie.title} (${movie.year})',
-                        style: cinemaHeaderStyle,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurface,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         '(${movie.ageRating})',
-                        style: const TextStyle(
-                          color: cinemaFontMuted,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontSize: 16,
                         ),
                       ),
                       const SizedBox(height: 12),
                       Text(
                         movie.description,
-                        style: const TextStyle(
-                          color: cinemaFontWhite,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurface,
                           fontSize: 16,
                         ),
                       ),
@@ -75,10 +78,10 @@ class MovieCard extends StatelessWidget {
             const SizedBox(height: 28),
 
             // Booking section
-            const Text(
+            Text(
               'BOOK TICKETS',
               style: TextStyle(
-                color: cinemaFontWhite,
+                color: Theme.of(context).colorScheme.onSurface,
                 fontSize: 20,
               ),
             ),
@@ -95,8 +98,8 @@ class MovieCard extends StatelessWidget {
                     children: [
                       Text(
                         movie.screeningDate,
-                        style: const TextStyle(
-                          color: cinemaFontWhite,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurface,
                           fontSize: 16,
                         ),
                       ),
@@ -126,8 +129,8 @@ class MovieCard extends StatelessWidget {
                   children: [
                     Text(
                       movie.screeningDate,
-                      style: const TextStyle(
-                        color: cinemaFontWhite,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontSize: 16,
                       ),
                     ),

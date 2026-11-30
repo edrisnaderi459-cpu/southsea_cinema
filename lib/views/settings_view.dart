@@ -6,7 +6,12 @@ import 'package:southsea_cinema/widgets/nav_drawer.dart';
 import 'package:southsea_cinema/widgets/primary_button.dart';
 
 class SettingsView extends StatefulWidget {
-  const SettingsView({super.key});
+  const SettingsView({
+    super.key,
+    this.onThemeModeChanged,
+  });
+
+  final ValueChanged<ThemeMode>? onThemeModeChanged;
 
   @override
   State<SettingsView> createState() => _SettingsViewState();
@@ -20,6 +25,7 @@ class _SettingsViewState extends State<SettingsView> {
   late TextEditingController _patronNumberController;
 
   bool _receiveNews = false;
+  bool _isDarkMode = true;
 
   @override
   void initState() {
@@ -34,6 +40,7 @@ class _SettingsViewState extends State<SettingsView> {
 
   Future<void> _loadSettings() async {
     final settings = await UserSettingsRepository.instance.loadSettings();
+    final themeMode = await UserSettingsRepository.instance.loadThemeMode();
 
     if (!mounted) return;
 
@@ -42,7 +49,20 @@ class _SettingsViewState extends State<SettingsView> {
       _emailController.text = settings.email;
       _patronNumberController.text = settings.patronNumber;
       _receiveNews = settings.receiveNews;
+      _isDarkMode = themeMode == ThemeMode.dark;
     });
+  }
+
+  Future<void> _setDarkMode(bool isDarkMode) async {
+    final themeMode = isDarkMode ? ThemeMode.dark : ThemeMode.light;
+    await UserSettingsRepository.instance.saveThemeMode(themeMode);
+
+    if (!mounted) return;
+
+    setState(() {
+      _isDarkMode = isDarkMode;
+    });
+    widget.onThemeModeChanged?.call(themeMode);
   }
 
   void _cancelChanges() {
@@ -94,10 +114,10 @@ class _SettingsViewState extends State<SettingsView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'My Settings',
                 style: TextStyle(
-                  color: cinemaFontWhite,
+                  color: Theme.of(context).colorScheme.onSurface,
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
                 ),
@@ -147,11 +167,11 @@ class _SettingsViewState extends State<SettingsView> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Receive news by email',
                       style: TextStyle(
-                        color: cinemaFontWhite,
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontSize: 18,
                       ),
                     ),
@@ -167,14 +187,33 @@ class _SettingsViewState extends State<SettingsView> {
                   ),
                 ],
               ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Dark mode',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
+                        fontSize: 18,
+                      ),
+                    ),
+                  ),
+                  Switch(
+                    value: _isDarkMode,
+                    onChanged: _setDarkMode,
+                  ),
+                ],
+              ),
               const SizedBox(height: 32),
               Row(
                 children: [
                   Expanded(
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: cinemaSurface,
-                        foregroundColor: cinemaFontWhite,
+                        backgroundColor: Theme.of(context).colorScheme.surface,
+                        foregroundColor:
+                            Theme.of(context).colorScheme.onSurface,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: const RoundedRectangleBorder(
                           borderRadius: BorderRadius.zero,
@@ -224,21 +263,21 @@ class _SettingsViewState extends State<SettingsView> {
       controller: controller,
       maxLines: maxLines,
       validator: validator,
-      style: const TextStyle(
-        color: cinemaFontWhite,
+      style: TextStyle(
+        color: Theme.of(context).colorScheme.onSurface,
         fontSize: 18,
       ),
       decoration: InputDecoration(
         filled: true,
-        fillColor: cinemaSurface,
+        fillColor: Theme.of(context).colorScheme.surface,
         suffixIcon: suffixIcon,
         contentPadding: const EdgeInsets.all(16),
         border: const OutlineInputBorder(
           borderRadius: BorderRadius.zero,
         ),
-        enabledBorder: const OutlineInputBorder(
+        enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.zero,
-          borderSide: BorderSide(color: cinemaSurface),
+          borderSide: BorderSide(color: Theme.of(context).colorScheme.surface),
         ),
         focusedBorder: const OutlineInputBorder(
           borderRadius: BorderRadius.zero,
