@@ -6,6 +6,13 @@ customer settings.
 ## Features
 
 - Browse movies, view screening details and choose tickets.
+
+![a pic of my menu](images/step2_clone_repository.png)
+
+![browse movies](browse_movies.png)
+
+
+
 - Add tickets to an in-memory basket and check out.
 - Save bookings in a local SQLite database and view previous bookings.
 - Save customer details, email preferences and the selected theme on the
