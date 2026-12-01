@@ -1,7 +1,6 @@
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
-
-import '../models/booking.dart';
+import 'package:southsea_cinema/models/booking.dart';
 
 class CinemaDatabase {
   CinemaDatabase({this.databasePath});
